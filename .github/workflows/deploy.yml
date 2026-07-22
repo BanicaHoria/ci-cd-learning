@@ -1,0 +1,64 @@
+# TODO: Add the workflow name.
+name: Deploy Vite app to GitHub Pages
+
+# TODO: Add the event that triggers the workflow.
+on:
+  push:
+    branches:
+      - main
+
+  workflow_dispatch:
+# TODO: Add permissions.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# TODO: Add concurrency.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+# TODO: Add the build job.
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+# TODO: Add Node.js setup.
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+# TODO: Add dependency installation.
+      - name: Install dependencies
+        run: npm ci
+# TODO: Add the Vite build step.
+      - name: Build Vite application
+        run: npm run build
+# TODO: Add GitHub Pages configuration.
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+# TODO: Add artifact upload.
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+# TODO: Add the deployment job.
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+# TODO: Add the GitHub Pages environment.
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+# TODO: Add artifact publishing.
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
